@@ -12,8 +12,8 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 # Use the release asset ID because Google republishes the "release" tag.
-URL = 'https://api.github.com/repos/google/watchface/releases/assets/800984064'
-SHA256 = '1ec683365aee86627f0eb502b52fc71f71eff1872776edc5bc6ef7c7b37d28bc'
+URL = 'https://api.github.com/repos/google/watchface/releases/assets/900078734'
+SHA256 = 'a67b3a510ff8c0f715a79c0d2c8df465efb8e4cb053f1868870bea393eac301e'
 
 
 def main():
