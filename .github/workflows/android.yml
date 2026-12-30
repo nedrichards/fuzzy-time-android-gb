@@ -38,7 +38,10 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Install asset generation dependencies
-        run: python3 -m pip install -r requirements-ci.txt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfreetype-dev libjpeg-dev zlib1g-dev
+          python3 -m pip install -r requirements-ci.txt
 
       - name: Regenerate watch face XML
         run: python3 tools/generate_watchface.py
@@ -174,6 +177,8 @@ jobs:
           python-version: '3.12'
       - name: Check generated resources and complete time coverage
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libfreetype-dev libjpeg-dev zlib1g-dev
           python -m pip install -r requirements-ci.txt
           python tools/generate_watchface.py
           python tools/generate_release_assets.py
