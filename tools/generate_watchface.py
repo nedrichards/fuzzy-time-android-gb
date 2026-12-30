@@ -118,9 +118,7 @@ def fuzzy_lines(hour: int, minute: int) -> list[str]:
 
     prefix = ""
     target_hour = fuzzy_hour
-    if fuzzy_minute != 0 and (
-        fuzzy_minute >= 10 or fuzzy_minute == 5 or fuzzy_hour == 0 or fuzzy_hour == 12
-    ):
+    if fuzzy_minute != 0:
         if fuzzy_minute == 15:
             prefix = "Quarter Past"
         elif fuzzy_minute == 45:
@@ -172,7 +170,7 @@ def expression_for(hour: int, start: int, end: int) -> str:
 
 
 def render_text_parts(
-    text_lines: list[str],
+    text_lines: tuple[str, ...],
     indent: str,
     font_family: str,
     color: str,
@@ -211,10 +209,11 @@ def font_expression(option_id: str) -> str:
 
 
 def main() -> None:
-    cases = []
+    cases: dict[tuple[str, ...], list[str]] = {}
     for hour in range(24):
         for start, end in MINUTE_BUCKETS:
-            cases.append((hour, start, end, fuzzy_lines(hour, start)))
+            phrase = tuple(fuzzy_lines(hour, start))
+            cases.setdefault(phrase, []).append(expression_for(hour, start, end))
 
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
@@ -240,12 +239,13 @@ def main() -> None:
         '            <Expressions>',
     ]
 
-    for index, (hour, start, end, _) in enumerate(cases):
+    for index, conditions in enumerate(cases.values()):
+        time_match = " || ".join(f"({condition})" for condition in conditions)
         for option_id, _ in FONT_OPTIONS:
             lines.extend(
                 [
                     f'                <Expression name="case_{index:03d}_{option_id}">',
-                    f'                    <![CDATA[{expression_for(hour, start, end)} && {font_expression(option_id)}]]>',
+                    f'                    <![CDATA[({time_match}) && {font_expression(option_id)}]]>',
                     '                </Expression>',
                 ]
             )
@@ -256,7 +256,7 @@ def main() -> None:
         ]
     )
 
-    for index, (_, _, _, text_lines) in enumerate(cases):
+    for index, text_lines in enumerate(cases):
         for option_id, font_family in FONT_OPTIONS:
             lines.append(f'            <Compare expression="case_{index:03d}_{option_id}">')
             lines.append('                <Group name="interactive_time" x="0" y="0" width="450" height="450">')
@@ -276,7 +276,7 @@ def main() -> None:
             '            <Default>',
         ]
     )
-    lines.extend(render_text_parts(["Time"], "                ", "SYNC_TO_DEVICE", INTERACTIVE_COLOR))
+    lines.extend(render_text_parts(("Time",), "                ", "SYNC_TO_DEVICE", INTERACTIVE_COLOR))
     lines.extend(
         [
             '            </Default>',
@@ -290,7 +290,7 @@ def main() -> None:
     )
 
     strings = ['<?xml version="1.0" encoding="utf-8"?>', '<resources>']
-    for index, (_, _, _, text_lines) in enumerate(cases):
+    for index, text_lines in enumerate(cases):
         spoken = " ".join(text_lines)
         if spoken.startswith("Half "):
             spoken = spoken.replace("Half ", "Half past ", 1)

@@ -64,7 +64,8 @@ python3 tools/validate_memory.py
 The memory command checks the release APK and downloads Google's evaluator with
 a pinned SHA-256. `check_watchface.py` estimates a conservative ambient glyph
 bound and checks circular text fit; pass `--system-font /path/to/device-font.ttf`
-to check a particular watch. Neither check replaces on-device testing.
+and optionally `--system-bold-font /path/to/bold.ttf` to check a particular watch.
+Without a matching bold face the checker estimates synthetic bold. Neither check replaces on-device testing.
 
 For reproducible device tests without changing the watch clock, use
 `python3 tools/device_fixture.py --time 12:25 --font arvo --range 0 100 66`, then
