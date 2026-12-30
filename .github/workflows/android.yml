@@ -46,13 +46,12 @@ jobs:
       - name: Regenerate watch face XML
         run: python3 tools/generate_watchface.py
 
-      - name: Regenerate release assets
-        run: python3 tools/generate_release_assets.py
+      - name: Check committed release image pixels
+        run: python3 tools/generate_release_assets.py --check
 
-      - name: Check generated XML and images are committed
+      - name: Check generated XML is committed
         run: git diff --exit-code -- watchface/src/main/res/raw/watchface.xml
           watchface/src/main/res/values/spoken_times.xml
-          watchface/src/main/res/drawable/preview.png release-assets/icon-512.png
 
       - name: Check release assets exist
         run: |
